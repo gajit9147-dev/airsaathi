@@ -237,9 +237,11 @@ export function App() {
         <div className="air-layout">
           <section className="air-panel" aria-labelledby="setup">
             <h2 id="setup">{hindi ? "01 / आपका दिन" : "01 / Your day"}</h2>
-            <label className="air-field">
+            <label className="air-field" htmlFor="city-select">
               {hindi ? "शहर" : "City"}
               <select
+                id="city-select"
+                aria-label={hindi ? "शहर चुनें" : "Select city"}
                 value={city}
                 onChange={(e) => {
                   ++requestId.current;
@@ -297,8 +299,9 @@ export function App() {
               </div>
             </fieldset>
 
-            <label className="air-check">
+            <label className="air-check" htmlFor="combine-trip-checkbox">
               <input
+                id="combine-trip-checkbox"
                 type="checkbox"
                 checked={combineTrip}
                 onChange={(e) => {
@@ -312,9 +315,11 @@ export function App() {
             </label>
             {combineTrip &&
               numberField(strings.distance, errandKm, setErrandKm, 0, 200)}
-            <label className="air-field">
+            <label className="air-field" htmlFor="scenario-select">
               {hindi ? "विश्वसनीयता टेस्ट" : "Demo-only integrity scenario"}
               <select
+                id="scenario-select"
+                aria-label={hindi ? "विश्वसनीयता परिदृश्य" : "Integrity scenario"}
                 disabled={dataSource !== "demo"}
                 value={scenario}
                 onChange={(e) => {

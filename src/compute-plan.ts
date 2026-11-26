@@ -16,7 +16,13 @@ export type PlanInputs = {
   errandKm: number;
 };
 
-/** Pure planner call used by the UI. Returns an error message instead of throwing. */
+/**
+ * Pure, fail-safe calculation wrapper bridging UI input state and planner logic.
+ * Ensures consistent error handling without unhandled runtime exceptions.
+ *
+ * @param input - Complete planning configuration and scenario state
+ * @returns Object containing the computed PlannerResult or an intuitive error message
+ */
 export function computePlan(input: PlanInputs): {
   planResult: PlannerResult | null;
   error: string;

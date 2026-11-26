@@ -14,15 +14,16 @@ const dir = await mkdtemp(
 );
 process.on("exit", () => rmSync(dir, { recursive: true, force: true }));
 const entry = join(dir, "entry.tsx");
+const cwd = process.cwd().replace(/\\/g, "/");
 await writeFile(
   entry,
   `import { renderToStaticMarkup } from "react-dom/server";
-import { NumberField } from "${process.cwd()}/src/NumberField";
-import { PlanResultSection } from "${process.cwd()}/src/PlanResult";
-import { EvidenceGroup } from "${process.cwd()}/src/EvidenceGroup";
-import { messages } from "${process.cwd()}/src/messages";
-import { Gate } from "${process.cwd()}/src/Gate";
-import { computePlan } from "${process.cwd()}/src/compute-plan";
+import { NumberField } from "${cwd}/src/NumberField";
+import { PlanResultSection } from "${cwd}/src/PlanResult";
+import { EvidenceGroup } from "${cwd}/src/EvidenceGroup";
+import { messages } from "${cwd}/src/messages";
+import { Gate } from "${cwd}/src/Gate";
+import { computePlan } from "${cwd}/src/compute-plan";
 export { renderToStaticMarkup, NumberField, PlanResultSection, EvidenceGroup, messages, computePlan, Gate };`,
 );
 const out = join(dir, "entry.mjs");

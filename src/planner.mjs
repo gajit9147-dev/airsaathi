@@ -1,4 +1,14 @@
+/**
+ * Standard operating candidate hours across urban daily routines (06:00 to 20:00).
+ * @type {readonly number[]}
+ */
 export const HOURS = [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19];
+
+/**
+ * Deterministic synthetic fixtures representing various real-world data availability states.
+ * Used for reliable offline testing, verification, and demo modes.
+ * @type {Record<string, (number | null)[]>}
+ */
 export const FIXTURES = {
   normal: [145, 138, 130, 110, 90, 76, 67, 62, 65, 74, 87, 110, 132, 142],
   partial: [145, null, 130, 110, 90, 76, 67, 62, 65, 74, 87, 110, 132, 142],
@@ -6,6 +16,26 @@ export const FIXTURES = {
   missing: HOURS.map(() => null),
   stale: [145, 138, 130, 110, 90, 76, 67, 62, 65, 74, 87, 110, 132, 142],
 };
+
+/**
+ * Deterministic core planning engine for AirSaathi.
+ *
+ * Evaluates viable 1-hour windows outside user-defined locked work/commute blocks.
+ * Compares candidate windows against PM2.5 exposure proxy values and respects strict
+ * data completeness and freshness constraints. Zero hallucination guarantee.
+ *
+ * @param {object} [options={}] - Planning configuration options
+ * @param {number} [options.start=7] - Start of user's free time window (hour in 24h format, 6-19)
+ * @param {number} [options.end=19] - End of user's free time window (hour in 24h format, 7-20)
+ * @param {number} [options.commute=8] - Start of locked work/commute block (hour in 24h format, 6-19)
+ * @param {number} [options.workEnd=17] - End of locked work/commute block (hour in 24h format, 7-20)
+ * @param {string} [options.mode="normal"] - Scenario fixture mode ("normal" | "partial" | "flat" | "missing" | "stale")
+ * @param {number} [options.distance=4] - Potential distance saved through trip consolidation in km (0-200)
+ * @param {boolean} [options.combine=false] - Whether user can combine an errand with existing commute
+ * @param {(number | null)[] | null} [options.forecastValues=null] - Optional external forecast proxy values
+ * @returns {import("./contracts").PlannerResult} Structured planning evaluation result
+ * @throws {Error} When input boundaries or formats are violated
+ */
 export function plan({
   start = 7,
   end = 19,

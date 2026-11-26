@@ -7,8 +7,8 @@
   },
   "scripts": {
     "build": "node build.mjs",
-    "test": "node --test 'test/**/*.test.mjs'",
-    "test:coverage": "node --test --experimental-test-coverage 'test/**/*.test.mjs'",
+    "test": "node --test test/*.test.mjs",
+    "test:coverage": "node --test --experimental-test-coverage test/*.test.mjs",
     "build:demo": "node build-demo.mjs",
     "typecheck": "tsc -p .",
     "format": "prettier --write \"src/**/*.{ts,tsx,mjs}\" \"server/**/*.mjs\" \"netlify/**/*.mjs\" \"test/*.test.mjs\" \"*.mjs\"",
