@@ -8,16 +8,25 @@
   "scripts": {
     "build": "node build.mjs",
     "test": "node --test 'test/**/*.test.mjs'",
-    "test:coverage": "node --test --experimental-test-coverage 'test/**/*.test.mjs'"
+    "test:coverage": "node --test --experimental-test-coverage 'test/**/*.test.mjs'",
+    "build:demo": "node build-demo.mjs",
+    "typecheck": "tsc -p .",
+    "format": "prettier --write \"src/**/*.{ts,tsx,mjs}\" \"server/**/*.mjs\" \"netlify/**/*.mjs\" \"test/*.test.mjs\" \"*.mjs\"",
+    "format:check": "prettier --check \"src/**/*.{ts,tsx,mjs}\" \"server/**/*.mjs\" \"netlify/**/*.mjs\" \"test/*.test.mjs\" \"*.mjs\"",
+    "check": "npm run typecheck && npm run format:check && npm test && npm run build && npm run build:demo"
   },
   "dependencies": {
+    "@netlify/blobs": "11.1.10",
     "@netlify/identity": "2.0.1",
     "react": "19.2.0",
     "react-dom": "19.2.0"
   },
   "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
     "esbuild": "0.25.12",
-    "netlify-cli": "^27.20.1",
-    "playwright": "^1.65.1"
+    "playwright": "^1.65.1",
+    "prettier": "^3.10.1",
+    "typescript": "^5.9.3"
   }
 }
