@@ -1,0 +1,1 @@
+import{build}from'esbuild';import{mkdir,copyFile}from'node:fs/promises';await mkdir('public',{recursive:true});await build({entryPoints:['src/main.tsx'],bundle:true,outfile:'public/main.js',minify:true,loader:{'.css':'css','.png':'dataurl'},sourcemap:false});await copyFile('index.html','public/index.html');

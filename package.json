@@ -1,0 +1,23 @@
+{
+  "name": "airsaathi-private-judge-prep",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test 'test/**/*.test.mjs'",
+    "test:coverage": "node --test --experimental-test-coverage 'test/**/*.test.mjs'"
+  },
+  "dependencies": {
+    "@netlify/identity": "2.0.1",
+    "react": "19.2.0",
+    "react-dom": "19.2.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "netlify-cli": "^27.20.1",
+    "playwright": "^1.65.1"
+  }
+}
