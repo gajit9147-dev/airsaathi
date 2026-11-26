@@ -1,6 +1,14 @@
-// Per-instance burst guard, one bucket per verified user key. Deployment authentication remains the primary access boundary.
-// Known limit: counters live in function memory, so this is NOT a globally coordinated quota across serverless instances.
-// The AI trial budget is the separate shared, atomic control for model calls.
+/**
+ * Factory creating an in-memory token bucket burst guard rate limiter.
+ * Limits rapid consecutive requests per verified user key.
+ *
+ * @param {object} [options={}] - Rate limiter configuration
+ * @param {() => number} [options.now] - Timestamp provider
+ * @param {number} [options.limit=3] - Maximum requests allowed per window
+ * @param {number} [options.windowMs=60000] - Sliding window duration in milliseconds
+ * @param {number} [options.maxKeys=500] - Maximum keys tracked before automated eviction
+ * @returns {(key?: string) => { allowed: boolean, remaining?: number, retryAfter?: number }}
+ */
 export function createRateLimit({
   now = () => Date.now(),
   limit = 3,

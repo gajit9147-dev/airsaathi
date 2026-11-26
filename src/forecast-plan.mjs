@@ -1,7 +1,18 @@
 import { HOURS, plan } from "./planner.mjs";
-// Not an exposure estimate or a concentration forecast for the whole interval.
-// Score = largest of samples bracketing/touching the requested 1h interval.
-// Never interpolate, relabel samples, bridge >1h gaps or fill null values.
+
+/**
+ * Calculates conservative proxy pollution scores for each candidate 1-hour interval.
+ *
+ * Ranking Proxy Rationale:
+ * Instead of claiming an unverified continuous integral or sensor interpolation,
+ * the score represents the maximum PM2.5 sample touching or bracketing the 1-hour window.
+ * Adheres to strict data integrity: never extrapolates, interpolates, or bridges gaps > 1 hour.
+ *
+ * @param {import("./contracts").ForecastData | null | undefined} data - Validated forecast payload
+ * @param {string} date - Forecast target date in YYYY-MM-DD format (IST)
+ * @returns {Array<{ h: number, score: number | null, samples: Array<{ at: number, pm: number | null }>, reason: string }>}
+ * @throws {Error} If date format or source sample sequence is invalid
+ */
 export function intervalScores(data, date) {
   if (typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date))
     throw Error("Invalid date");
@@ -50,6 +61,17 @@ export function intervalScores(data, date) {
     };
   });
 }
+
+/**
+ * Plans outdoor schedule based on real external forecast data with freshness audit.
+ * Fails closed if data age exceeds 1 hour.
+ *
+ * @param {object} params - Forecast planning parameters
+ * @param {import("./contracts").ForecastData} params.data - Ingested forecast payload
+ * @param {string} params.date - Forecast date in YYYY-MM-DD format (IST)
+ * @param {number} [params.now=Date.now()] - Current epoch timestamp in ms
+ * @returns {import("./contracts").PlannerResult & { blocks: any[], metric: string, metricNotice: string, sourceProvider: string, sourceRetrievedAt: string }}
+ */
 export function planForecast({ data, date, now = Date.now(), ...options }) {
   const blocks = intervalScores(data, date),
     age = now - Date.parse(data.retrievedAt);

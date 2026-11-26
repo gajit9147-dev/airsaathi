@@ -1,5 +1,12 @@
-// Reads at most maxBytes of a response body. Cancels the stream as soon as the limit is crossed,
-// before any full allocation or JSON parse. Falls back to text()/json() only for non-stream mocks.
+/**
+ * Reads at most maxBytes of a response stream to prevent buffer overflow attacks.
+ * Cancels the underlying stream as soon as the limit is crossed, before full allocation.
+ *
+ * @param {Response} r - Fetch Response object
+ * @param {number} maxBytes - Maximum byte limit permitted
+ * @returns {Promise<string>} Decoded UTF-8 string payload
+ * @throws {Error} If content-length header or received byte stream exceeds maxBytes
+ */
 export async function readCapped(r, maxBytes) {
   const declared = Number(r.headers?.get?.("content-length") || 0);
   if (declared > maxBytes) throw Error("Response too large");

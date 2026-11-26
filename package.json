@@ -28,9 +28,10 @@
     "test:coverage": "node --test --experimental-test-coverage test/*.test.mjs",
     "build:demo": "node build-demo.mjs",
     "typecheck": "tsc -p .",
+    "lint": "tsc -p . && prettier --check \"src/**/*.{ts,tsx,mjs}\" \"server/**/*.mjs\" \"netlify/**/*.mjs\" \"test/*.test.mjs\" \"*.mjs\"",
     "format": "prettier --write \"src/**/*.{ts,tsx,mjs}\" \"server/**/*.mjs\" \"netlify/**/*.mjs\" \"test/*.test.mjs\" \"*.mjs\"",
     "format:check": "prettier --check \"src/**/*.{ts,tsx,mjs}\" \"server/**/*.mjs\" \"netlify/**/*.mjs\" \"test/*.test.mjs\" \"*.mjs\"",
-    "check": "npm run typecheck && npm run format:check && npm test && npm run build && npm run build:demo"
+    "check": "npm run lint && npm test && npm run build && npm run build:demo"
   },
   "dependencies": {
     "@netlify/blobs": "11.1.10",

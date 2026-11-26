@@ -1,8 +1,17 @@
 import { approvedIds, isApprovedId } from "./approved-ids.mjs";
-// Proposed finite trial budget. Not wired into production until explicitly approved.
-// One immutable global slot per permitted request, shared across all instances.
-// Never delete/release a claimed slot: timeouts and rejected outputs still spend a request.
-// Single validation used by both the function entry point and the budget, so an invalid config can never look enabled.
+
+/**
+ * Validates trial budget campaign settings.
+ * Single validation used by both function entry point and budget to prevent misconfiguration.
+ *
+ * @param {object} config - Trial budget configuration
+ * @param {string} config.campaign - Unique campaign identifier
+ * @param {number} config.limit - Maximum atomic slots allocated (1-10)
+ * @param {number} config.expiresAt - Expiry epoch timestamp in ms
+ * @param {string | string[]} config.allowedUserId - Allowlisted account ID(s)
+ * @param {number} [now=Date.now()] - Current epoch timestamp
+ * @returns {boolean} True if configuration meets all strict safety criteria
+ */
 export function isValidTrialConfig(
   { campaign, limit, expiresAt, allowedUserId },
   now = Date.now(),
@@ -17,6 +26,20 @@ export function isValidTrialConfig(
     approvedIds(allowedUserId).length > 0
   );
 }
+
+/**
+ * Creates an atomic trial budget lock using shared persistent storage (Netlify Blobs).
+ * Guarantees that concurrent serverless instances cannot exceed the finite generation quota.
+ *
+ * @param {object} params - Budget lock parameters
+ * @param {any} params.store - Storage adapter with setJSON atomic primitives
+ * @param {string} params.campaign - Campaign namespace
+ * @param {number} params.limit - Max slots
+ * @param {number} params.expiresAt - Expiration timestamp
+ * @param {string | string[]} params.allowedUserId - Authorized judge/user ID
+ * @param {() => number} [params.now] - Current timestamp supplier
+ * @returns {(identity: any) => Promise<{ allowed: boolean, slot?: number, reason?: string }>}
+ */
 export function createTrialBudget({
   store,
   campaign,

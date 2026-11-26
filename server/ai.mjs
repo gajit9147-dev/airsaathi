@@ -1,12 +1,30 @@
 import { readCapped } from "./bounded-body.mjs";
-// The provider sees only non-personal approved action IDs and language.
-// Household inputs, schedules, city, coordinates, budget and free text are rejected.
+
+/**
+ * Maximum body size for AI explanation payloads.
+ * @type {number}
+ */
 const MAX_BODY = 20000;
+
+/**
+ * Strict allowlist of approved action identifiers that the AI model is permitted to explain.
+ * Any request attempting to supply custom actions or free text is immediately rejected.
+ * @type {readonly string[]}
+ */
 export const ACTIONS = Object.freeze([
   "no-idling",
   "source-control",
   "combine-trip",
 ]);
+
+/**
+ * Validates incoming AI explanation requests against strict privacy criteria.
+ * Rejects schedules, locations, health details, free text, or unapproved action IDs.
+ *
+ * @param {any} input - Incoming request body
+ * @returns {{ actionIds: string[], language: "en" | "hi" }}
+ * @throws {Error} If payload violates security and schema boundaries
+ */
 export function validateExplain(input) {
   if (
     !input ||

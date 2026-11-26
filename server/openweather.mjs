@@ -1,8 +1,14 @@
 import { readCapped } from "./bounded-body.mjs";
-// Server-only OpenWeather adapter. Never bundled into browser assets.
-// Contract source: https://openweathermap.org/api/air-pollution
-// All test payloads are fictional, not captured provider execution evidence.
 import { CITIES } from "../src/air-data.mjs";
+
+/**
+ * Builds the secure upstream OpenWeather Air Pollution forecast API URL.
+ *
+ * @param {string} city - Supported anchor city name
+ * @param {string} key - Provider secret key
+ * @returns {string} Fully qualified provider URL
+ * @throws {Error} If city is unsupported or key is missing
+ */
 export function openWeatherUrl(city, key) {
   const c = CITIES[city];
   if (!c) throw Error("Unsupported city");
@@ -16,6 +22,14 @@ export function openWeatherUrl(city, key) {
   u.searchParams.set("appid", key);
   return u.toString();
 }
+
+/**
+ * Sanitizes and bounds pollutant concentration value.
+ *
+ * @param {any} value - Raw concentration number
+ * @returns {number | null} Validated concentration or null
+ * @throws {Error} If value violates numeric boundaries (0 to 5000 µg/m³)
+ */
 function pollutant(value) {
   if (value === undefined || value === null) return null;
   if (
@@ -27,6 +41,15 @@ function pollutant(value) {
     throw Error("Invalid concentration");
   return value;
 }
+
+/**
+ * Normalizes upstream OpenWeather response into internal AirSaathi forecast contract.
+ *
+ * @param {any} raw - Upstream API JSON body
+ * @param {string} [retrievedAt=new Date().toISOString()] - ISO retrieval timestamp
+ * @returns {import("../src/contracts").ForecastData}
+ * @throws {Error} If structure is malformed or invalid
+ */
 export function normalizeOpenWeather(
   raw,
   retrievedAt = new Date().toISOString(),

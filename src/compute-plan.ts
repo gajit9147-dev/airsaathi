@@ -38,20 +38,22 @@ export function computePlan(input: PlanInputs): {
   if (input.dataSource !== "demo" && input.dataSource !== "forecast")
     return { planResult: null, error: "Unknown data source" };
   try {
+    const forecast = input.forecast;
     const useForecast =
       input.dataSource === "forecast" &&
-      input.forecast &&
-      input.forecast.city === input.city;
-    const planResult = useForecast
-      ? planForecast({
-          data: input.forecast,
-          date: input.forecastDate,
-          ...common,
-        })
-      : plan({
-          ...common,
-          mode: input.dataSource === "forecast" ? "missing" : input.scenario,
-        });
+      forecast !== null &&
+      forecast.city === input.city;
+    const planResult =
+      useForecast && forecast
+        ? planForecast({
+            data: forecast,
+            date: input.forecastDate,
+            ...common,
+          })
+        : plan({
+            ...common,
+            mode: input.dataSource === "forecast" ? "missing" : input.scenario,
+          });
     return { planResult, error: "" };
   } catch (e: unknown) {
     return {

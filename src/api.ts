@@ -1,8 +1,20 @@
 import type { ForecastData } from "./contracts";
-const validPm = (x: unknown) =>
+
+/**
+ * Validates whether a concentration value falls within valid physical ranges (0 to 5000 µg/m³).
+ * @param x - Candidate pollutant value
+ */
+const validPm = (x: unknown): boolean =>
   x === null ||
   (typeof x === "number" && Number.isFinite(x) && x >= 0 && x <= 5000);
-/** Runtime check of every row, since the response crosses a network boundary. */
+
+/**
+ * Runtime schema guard validating incoming forecast payloads across the network boundary.
+ * Prevents malformed, injected, or partial data from reaching the planning core.
+ *
+ * @param d - Unknown network response body
+ * @returns Type predicate confirming structure matches ForecastData contract
+ */
 export function isForecastData(d: unknown): d is ForecastData {
   const f = d as ForecastData | null;
   return (
